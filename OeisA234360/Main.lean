@@ -1,3 +1,4 @@
+import OeisA234360.PhiSpec
 import OeisA234360.C1Cover
 import OeisA234360.C3Cover
 import OeisA234360.C4Cover
@@ -26,6 +27,7 @@ theorem conjecture_1_false : ¬ ∀ n : ℕ, 1 < n → 0 < a n := by
     intro k hk
     rw [Finset.mem_Ico] at hk
     obtain ⟨q, hq⟩ := coverC1 k (by omega) hk.2
+    rw [← f1_eq (phiT_eq _ (by omega))]
     exact not_prime_of_certOK hq
   omega
 
@@ -36,7 +38,7 @@ theorem conjecture_3_false :
   intro h
   obtain ⟨k, hk0, hkn, hp⟩ := h 7588 (by norm_num)
   obtain ⟨q, hq⟩ := coverC3 k hk0 hkn
-  exact not_prime_of_certOK hq hp
+  exact not_prime_of_certOK hq (f3_eq (n := 7588) (k := k) (phiT_eq _ (by omega)) ▸ hp)
 
 /-- Conjecture (ii), second form, of A234360 fails at `n = 3998`. -/
 theorem conjecture_4_false :
@@ -46,7 +48,7 @@ theorem conjecture_4_false :
   intro h
   obtain ⟨k, hk0, hkn, hp⟩ := h 3998 (by norm_num)
   obtain ⟨q, hq⟩ := coverC4 k hk0 hkn
-  exact ok4_spec hq hp
+  exact ok4_spec (phiT_eq _ (by omega)) hq hp
 
 end OeisA234360
 
