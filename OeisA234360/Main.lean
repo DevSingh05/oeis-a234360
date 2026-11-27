@@ -1,7 +1,7 @@
-import OeisA234360.PhiSpec
-import OeisA234360.C1Cover
-import OeisA234360.C3Cover
-import OeisA234360.C4Cover
+import OeisA234360.Generated.PhiSpec
+import OeisA234360.Generated.CoverC1
+import OeisA234360.Generated.CoverC3
+import OeisA234360.Generated.CoverC4
 
 /-!
 # Three conjectures of Zhi-Wei Sun in OEIS A234360 are false

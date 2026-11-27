@@ -23,10 +23,19 @@ In [google-deepmind/formal-conjectures](https://github.com/google-deepmind/forma
 the three statements are `OeisA234360.conjecture_1`, `conjecture_3` and `conjecture_4`, tagged
 `research open` at commit `9097e2f`. Sun's b-file covers n ≤ 2500, where all four assertions hold.
 
-## Lean proofs
+## Reading the proof
 
-[`OeisA234360/Main.lean`](OeisA234360/Main.lean) proves the negations, with the sequence `a`
-imported unchanged from formal-conjectures:
+Three files are written by hand. Start with them:
+
+| File | Lines | What it is |
+|---|---|---|
+| [`OeisA234360/Main.lean`](OeisA234360/Main.lean) | 57 | The three theorems, stated as the negations of the formal-conjectures statements |
+| [`OeisA234360/Checker.lean`](OeisA234360/Checker.lean) | 207 | A compositeness checker that the Lean kernel can run, with its soundness proofs |
+| [`OeisA234360/Sanity.lean`](OeisA234360/Sanity.lean) | 26 | Checks that the checker refuses primes |
+
+Everything in [`OeisA234360/Generated/`](OeisA234360/Generated) is produced by
+`scripts/gen_lean.py`. It contains the certificates and applies the checker to them; there is
+nothing to read there.
 
 ```lean
 theorem conjecture_1_false : ¬ ∀ n : ℕ, 1 < n → 0 < a n
@@ -43,41 +52,45 @@ theorem conjecture_4_false :
 'OeisA234360.conjecture_4_false' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
+Here `a` is imported unchanged from formal-conjectures.
+
 ### How the proofs work
 
 Each counterexample needs every value of k shown composite: 4721, 7587 and 3997 numbers, the
-largest of about 38,000, 66,000 and 16,000 bits.
-[`OeisA234360/Basic.lean`](OeisA234360/Basic.lean) defines a checker and proves it sound:
+largest of about 38,000, 66,000 and 16,000 bits. Each k gets a certificate:
 
-- `powMod b e m = b ^ e % m`, binary exponentiation by structural recursion, with the running
-  value forced to a numeral at each step so that the Lean kernel can evaluate it on numbers of
-  this size.
-- `certOK N q = true → ¬ N.Prime`. If `q ≠ 0` it must be a nontrivial divisor of `N`. If `q = 0`
-  the check is `2 ^ (N − 1) % N ≠ 1`, which is sound by Fermat's little theorem (from Mathlib).
-- Euler's totient is read from a table for m < 7588 (`PhiTable.lean`). `PhiSpec.lean` proves the
-  table equal to `Nat.totient`, by kernel evaluation of a coprime-counting loop.
+- **A prime factor** below 10⁹, for 87% of the k. The kernel checks one division.
+- **A failed Fermat test**, `2 ^ (N − 1) % N ≠ 1`, for the other 725, 1134 and 287. This is sound
+  by Fermat's little theorem (from Mathlib) and needs a modular exponentiation `powMod`, written
+  so that the kernel can evaluate it on numbers of this size and proved equal to `b ^ e % m`.
 - For (ii) b the statement is `(p+1)² = k²(k+1)^φ`. For even φ this forces
-  `p = k(k+1)^(φ/2) − 1`. For odd φ (k = n − 2 and n − 1) the right-hand side lies strictly
-  between two consecutive squares, which the certificate exhibits.
+  `p = k(k+1)^(φ/2) − 1`, which gets one of the certificates above. For odd φ (k = n − 2 and
+  n − 1) the right-hand side lies strictly between two consecutive squares.
 
-About 78% of the k have an explicit prime factor below 10⁶ as certificate (`C1Certs.lean`, …).
-The other 1026, 1634 and 382 use the Fermat test. Every check is closed by `decide +kernel`.
-[`Sanity.lean`](OeisA234360/Sanity.lean) checks that the checker refuses primes, including the
-prime witnesses at n = 1408.
+Euler's totient is read from a table for m < 7588, which `Generated/PhiSpec.lean` proves equal
+to `Nat.totient`. Every check is closed by `decide +kernel`.
 
-Kernel evaluation is memory-hungry: one Fermat test on a 66,000-bit number needs about 6 GB. The
-checks are therefore sorted by size into `Lane*.lean` files that import each other in chains, so
-that Lake compiles the large ones one after another and only the small ones in parallel.
-`scripts/gen_certificates.py` documents the layout.
+### Why the generated part is split into "lanes"
+
+It cannot be one file. The kernel needs about 20 seconds and 6 GB for a Fermat test on a
+66,000-bit number, and there are 2146 Fermat tests. So the range of k is cut into segments of
+bounded cost, and the segments are placed in `Lane*.lean` files that import each other in
+chains: Lake compiles the large ones one after another and the small ones in parallel.
+`scripts/gen_lean.py` documents the layout.
 
 ### Build
 
     lake exe cache get
     lake build
 
-This took 69 minutes of wall time (3.2 CPU-hours) on an 18-core Apple-silicon laptop with 24 GB
+This took 61 minutes of wall time (2.6 CPU-hours) on an 18-core Apple-silicon laptop with 24 GB
 of RAM, and needs about 16 GB free. The last lines of the build are the `#print axioms` output
 above.
+
+To regenerate everything from scratch:
+
+    python scripts/find_certificates.py   # trial division to 10^9, about 3 minutes
+    python scripts/gen_lean.py            # writes OeisA234360/Generated
 
 ## The counterexamples are the smallest
 
@@ -100,8 +113,8 @@ ones. Together they take a few minutes on a laptop.
   certifies every k for all three n (trial division by modular exponentiation, Fermat base 2).
 - The search that found them used different code again, with Fermat base 3.
 
-`scripts/gen_certificates.py` regenerates the chunk files. Nothing it writes is trusted: a wrong
-certificate makes the Lean build fail.
+Nothing the scripts write is trusted: a wrong certificate or a gap in the cover makes the Lean
+build fail.
 
 ## Prior work
 

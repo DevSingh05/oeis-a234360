@@ -1,4 +1,4 @@
-import OeisA234360.Basic
+import OeisA234360.Checker
 
 /-! Sanity checks: the checker must REFUSE to certify numbers that are prime.
 At `n = 1408` each of the three expressions is prime for some `k`, so no certificate can pass. -/
