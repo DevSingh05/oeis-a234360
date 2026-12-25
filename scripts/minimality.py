@@ -1,8 +1,10 @@
 """Minimality: for every admissible n below each counterexample, exhibit a prime witness k.
 
 Witnesses are searched from k = n-1 downwards (small exponents first), so almost all
-are tiny.  A witness below 2^64 is certified by deterministic Miller-Rabin (12 fixed
-bases, rigorous in that range); larger ones are reported separately as BPSW-only.
+are tiny.  A witness below psi_13 = 3317044064679887385961981 is certified by deterministic
+Miller-Rabin with the first 13 prime bases (2, ..., 41), which is rigorous in that range:
+psi_13 is the smallest strong pseudoprime to those 13 bases (Sorenson-Webster,
+arXiv:1509.00864, Theorem 1.1).  Larger ones are reported separately as BPSW-only.
 Output: witnesses_c{1,3,4}.txt with lines "n k" and a summary.
 """
 import sys
@@ -11,10 +13,11 @@ from multiprocessing import Pool
 from sympy import totient
 import gmpy2
 
-BASES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+BASES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41)  # the first 13 primes
 
 def det_prime(N):
-    """Rigorous for N < 2^64 (Sorenson-Webster: first 12 primes suffice below 3.3e24)."""
+    """Rigorous for N < LIM = psi_13 (Sorenson-Webster, Theorem 1.1: no composite below psi_13
+    is a strong probable prime to all of the first 13 prime bases)."""
     if N < 2: return False
     for p in BASES:
         if N % p == 0: return N == p
@@ -38,7 +41,12 @@ def cand(which, n, k):
     r = isqrt(X)
     return r - 1 if r * r == X else None
 
-LIM = 3317044064679887385961981  # Sorenson-Webster bound for the first 12 prime bases
+# Sorenson-Webster, "Strong pseudoprimes to twelve prime bases", arXiv:1509.00864, Theorem 1.1:
+#   psi_12 =  318665857834031151167461  (first 12 prime bases, 2..37)
+#   psi_13 = 3317044064679887385961981  (first 13 prime bases, 2..41)
+# BASES has 13 entries, so the bound that applies is psi_13.
+LIM = 3317044064679887385961981
+assert len(BASES) == 13
 
 def find(args):
     which, n = args

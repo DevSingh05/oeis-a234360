@@ -100,7 +100,7 @@ primes has a primality proof:
 
 | Method | (i) a | (ii) a | (ii) b |
 |---|---|---|---|
-| Below 3.3·10²⁴: Miller–Rabin with the first 12 prime bases, which is a proof in that range (Sorenson–Webster) | 4250 | 5605 | 3684 |
+| Below ψ₁₃ = 3317044064679887385961981 ≈ 3.3·10²⁴: Miller–Rabin with the first 13 prime bases (2 to 41), which is a proof in that range ([Sorenson–Webster](https://arxiv.org/abs/1509.00864), Theorem 1.1) | 4250 | 5605 | 3684 |
 | N − 1 fully factored, since N − 1 = k(k+1)^φ: Pocklington's theorem | | 1981 | |
 | PARI/GP `isprime` (APRCL or ECPP, a proof), up to 7060 bits | 470 | | 310 |
 
